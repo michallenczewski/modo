@@ -136,7 +136,7 @@ Cofanie to kopie całego modelu (model jest mały). Plik `.modo` to JSON: model,
 
 **Ikona programu** (wariant „Wypychanie”, płyta i strzałka w górę; makieta `makieta/ikona.html`): jedno źródło `build/icon.svg` według `../rodzina/ikony/WYTYCZNE_IKONY.md`. `scripts/ikona.js` (uruchamiany Electronem: `node_modules/.bin/electron scripts/ikona.js`) robi z niego `build/icon-win.png` (Windows, tło na całe płótno 1024 px) i `build/icon.png` (Mac, 824 px z marginesem 100 px). Ikona plików `.modo` (`build/modo-file.*`) jest osobna.
 
-**Język interakcji** jest wspólny dla rodziny programów (`../rodzina/WYTYCZNE_INTERAKCJE.md`): krzywa „sprężyna” (`--spring`), przyciski z ikoną unoszą się i uginają, jeden przeskakujący wskaźnik wybranego narzędzia na lewym pasku (`moveInd`), przełączniki włączone w kolorze akcentu, podpowiedzi po 1,5 s (`showTip`), „tak” i „nie” na przyciskach (`ack`), menu ustawień jako ostatni przycisk górnego paska: motyw, skróty, język, wersja i aktualizacje.
+**Język interakcji** jest wspólny dla rodziny programów (`../rodzina/WYTYCZNE_INTERAKCJE.md`): krzywa „sprężyna” (`--spring`), przyciski z ikoną unoszą się i uginają, jeden przeskakujący wskaźnik wybranego narzędzia na lewym pasku (`moveInd`), przełączniki włączone w kolorze akcentu, podpowiedzi po 0,5 s (`showTip`), „tak” i „nie” na przyciskach (`ack`), menu ustawień jako ostatni przycisk górnego paska: motyw, skróty, język, wersja i aktualizacje.
 
 **Tryb Tab** (`toggleMinimal`): pełna imersja jak w Rysiu — sam widok na całe okno, plakietka z bieżącym narzędziem (`#miniBadge`, za nią przeciąga się okno), przypomnienie „Tab — pełny widok” i wpisywany wymiar przy kursorze (`#miniType`).
 

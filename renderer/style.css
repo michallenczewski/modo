@@ -350,7 +350,7 @@ body.minimal #miniType.on{display:flex}
 .menu .mchk{width:12px;font-style:normal;color:var(--text);flex:none;text-align:center}
 .menu .mver{padding:6px 10px 2px;font-size:11.5px;color:var(--muted2)}
 
-/* podpowiedź: nazwa i przygaszony skrót, po 1,5 s bez ruchu */
+/* podpowiedź: nazwa i przygaszony skrót, po 0,5 s bez ruchu */
 .tip{opacity:0;transform:translateY(-2px);transition:opacity .12s,transform .2s var(--spring)}
 .tip.on{opacity:.94;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

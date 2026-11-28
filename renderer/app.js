@@ -415,7 +415,7 @@ function setTool(id) {
   viewer.annotDraw = (c, proj, scale, o = {}) => drawAnnotations(c, proj, app.model, { scale, dark: o.dark ?? viewer.dark, paper: 'paper' in o ? o.paper : viewer.st().paper, selected: scale === 1 ? app.selection : null });
   app.refresh();
 }
-// Podpowiedź przy przycisku (WYTYCZNE_INTERAKCJE.md, p. 6): po 1,5 s bez ruchu, a po przejściu na sąsiedni przycisk
+// Podpowiedź przy przycisku (WYTYCZNE_INTERAKCJE.md, p. 6): po 0,5 s bez ruchu, a po przejściu na sąsiedni przycisk
 // (do 0,4 s od zniknięcia poprzedniej) — od razu. Lewy pasek: obok przycisku; górny pasek: pod nim (albo nad, gdy brak miejsca).
 let tipEl = null, tipT = 0, tipFor = null, tipLast = 0;
 function showTip(el, text, key) {
@@ -431,7 +431,7 @@ function showTip(el, text, key) {
     if (el.closest('#tools')) { tipEl.style.left = (r.right + 8) + 'px'; tipEl.style.top = (r.top + r.height / 2 - h / 2) + 'px'; }
     else { const below = r.bottom + 8 + h < innerHeight; tipEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; tipEl.style.top = (below ? r.bottom + 6 : r.top - h - 6) + 'px'; }
     requestAnimationFrame(() => tipEl && tipEl.classList.add('on'));
-  }, Date.now() - tipLast < 400 ? 0 : 1500);
+  }, Date.now() - tipLast < 400 ? 0 : 500);
 }
 function hideTip() { clearTimeout(tipT); if (tipEl) { tipEl.remove(); tipEl = null; tipLast = Date.now(); } tipFor = null; }
 // przyciski górnego paska: zamiast systemowego dymka (title) ta sama podpowiedź, ze skrótem polecenia
