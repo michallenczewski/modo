@@ -33,6 +33,16 @@ api.onFullscreen(v => document.documentElement.classList.toggle('fs', v));
 
 /* ---------- ikony narzędzi ---------- */
 const IC = {
+  viewIso: '<path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6.2"/>',
+  viewTop: '<path d="M8 1.8 13.6 5 8 8.2 2.4 5z" fill="currentColor" fill-opacity=".45" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6.2"/>',
+  viewFront: '<path d="M2.4 5 8 8.2 8 14.4 2.4 11.2z" fill="currentColor" fill-opacity=".45" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6.2"/>',
+  viewRight: '<path d="M8 8.2 13.6 5 13.6 11.2 8 14.4z" fill="currentColor" fill-opacity=".45" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6.2"/>',
+  viewBack: '<path d="M8 1.8 13.6 5 13.6 11.2 8 8.2z" fill="currentColor" fill-opacity=".25" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M8 1.8V8.2M8 8.2l5.6 3M8 8.2l-5.6 3" stroke-dasharray="1.2 1.5" stroke-width="1"/>',
+  viewLeft: '<path d="M2.4 5 8 1.8 8 8.2 2.4 11.2z" fill="currentColor" fill-opacity=".25" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M8 1.8V8.2M8 8.2l5.6 3M8 8.2l-5.6 3" stroke-dasharray="1.2 1.5" stroke-width="1"/>',
+  viewBottom: '<path d="M8 8.2 13.6 11.2 8 14.4 2.4 11.2z" fill="currentColor" fill-opacity=".25" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M8 1.8V8.2M8 8.2l5.6 3M8 8.2l-5.6 3" stroke-dasharray="1.2 1.5" stroke-width="1"/>',
+  modelEdges: '<path d="M8 1.8 13.6 5 13.6 11.2 8 14.4 2.4 11.2 2.4 5z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M8 1.8 13.6 5v6.2L8 14.4 2.4 11.2V5z"/><path d="M2.4 5 8 8.2 13.6 5M8 8.2v6.2"/>',
+  ao: '<path d="M3 2.5v10.5h10.5"/><path d="M3 13V8.2c0 2.7 2.1 4.8 4.8 4.8z" fill="currentColor" fill-opacity=".45" stroke="none"/>',
+  faceSides: '<rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M13.5 2.5v11h-11z" fill="currentColor" fill-opacity=".45" stroke="none"/>',
   wmin: '<path d="M3.5 8.5h9"/>', wmax: '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>',
   wrest: '<rect x="3.5" y="5.5" width="7" height="7" rx="1"/><path d="M5.5 5.5v-1a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1"/>', wclose: '<path d="M4 4l8 8M12 4l-8 8"/>',
   eye: '<path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/>',
@@ -1035,6 +1045,7 @@ const LOOK_GROUPS = () => {
     [_t('Pozostałe'), [['fog', _t('Mgła'), '', () => !!viewer.fog], ['hiddenGeo', _t('Ukryta geometria'), _t('schowane elementy blado'), () => !!viewer.showHidden], ['guides', _t('Prowadnice'), '', () => viewer.showGuides !== false], ['showAxes', _t('Osie'), '', () => viewer.showAxes !== false]]]
   ];
 };
+const LOOK_IC = { pencil: 'edit', showAxes: 'axes' };
 // przycisk oka podświetlony, gdy widok odbiega od zwykłego (prowadnice, cień otoczenia, krawędzie i ołówek to opcje stylu, nie odstępstwa)
 const LOOK_ODD = [['xray', () => viewer.xray], ['backEdges', () => viewer.backEdges && (viewer.style !== 'model' || !!viewer.modelEdges)], ['wire', () => viewer.wire], ['fog', () => !!viewer.fog], ['hiddenGeo', () => !!viewer.showHidden], ['faceSides', () => !!viewer.faceSides]];
 function syncLook() {
@@ -1045,9 +1056,9 @@ function renderLookPop() {
   const k = id => { const c = keysFor(id, app.keys.over)[0]; return c ? '<kbd>' + prettyCombo(c, isMac) + '</kbd>' : ''; };
   // siła cieni w narożnikach: suwak pod przełącznikiem, gdy są włączone
   const aoK = Math.round((viewer.aoStrength ?? 0.5) * 100);
-  const extra = id => id === 'ao' && viewer.ao !== false ? `<div class="row"><span class="lbl w60">${_t('Siła')}</span><input type="range" id="aoRange" min="0" max="100" step="5" value="${aoK}" class="grow" aria-label="${_t('Siła cieni w narożnikach')}"><span class="lbl num w36" id="aoLbl">${aoK}%</span></div>` : '';
+  const extra = id => id === 'ao' && viewer.ao !== false ? `<div class="row lind"><span class="lbl w60">${_t('Siła')}</span><input type="range" id="aoRange" min="0" max="100" step="5" value="${aoK}" class="grow" aria-label="${_t('Siła cieni w narożnikach')}"><span class="lbl num w36" id="aoLbl">${aoK}%</span></div>` : '';
   $('#lookList').innerHTML = LOOK_GROUPS().map(([title, items], gi) => (gi ? '<div class="hr"></div>' : '') + `<div class="lbl lookgrp">${esc(title)}</div>`
-    + items.map(([id, name, sub, on]) => `<label class="row"><span class="grow">${name}${sub ? ' <span class="lbl">' + sub + '</span>' : ''}</span>${k(id)}<input type="checkbox" class="tg" role="switch" data-a="${id}"${on() ? ' checked' : ''}></label>` + extra(id)).join('')).join('');
+    + items.map(([id, name, sub, on]) => `<label class="row"><span class="li">${ic(LOOK_IC[id] || id)}</span><span class="grow">${name}${sub ? ' <span class="lbl">' + sub + '</span>' : ''}</span>${k(id)}<input type="checkbox" class="tg" role="switch" data-a="${id}"${on() ? ' checked' : ''}></label>` + extra(id)).join('')).join('');
   $('#lookList').querySelectorAll('input[type=checkbox]').forEach(i => i.addEventListener('change', () => run(i.dataset.a)));
   const ar = $('#aoRange');
   if (ar) {
@@ -1561,7 +1572,7 @@ function renderViewPop() {
   if ($('#viewPop').hidden) return;
   const k = id => { const c = keysFor(id, app.keys.over)[0]; return c ? '<kbd>' + prettyCombo(c, isMac) + '</kbd>' : ''; };
   const cur = currentView();
-  $('#viewGrid').innerHTML = VIEWS.map(([id, n]) => `<button data-a="${id}"${id === cur ? ' class="on" aria-current="true"' : ''}><span>${n}</span>${k(id)}</button>`).join('');
+  $('#viewGrid').innerHTML = VIEWS.map(([id, n]) => `<button data-a="${id}"${id === cur ? ' class="on" aria-current="true"' : ''}><span class="vn">${ic(id)}<span>${n}</span></span>${k(id)}</button>`).join('');
   $('#viewGrid').querySelectorAll('button').forEach(b => b.addEventListener('click', () => run(b.dataset.a)));
   $('#viewIcons').innerHTML = VIEW_ICONS.map(i => iconBtn(i, VIEW_ON[i[0]]?.())).join('');
   $('#viewIcons').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (['zoomWin', 'look', 'walk', 'camPos'].includes(b.dataset.a)) closePops(); run(b.dataset.a); }));
