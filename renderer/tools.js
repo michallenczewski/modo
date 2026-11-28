@@ -545,7 +545,7 @@ export class PaintTool extends Tool {
 export class NavTool extends Tool {
   constructor(app, mode) { super(app); this.mode = mode; }
   hint() { return { orbit: _t('Przeciągnij, żeby obrócić widok.'), pan: _t('Przeciągnij, żeby przesunąć widok.'), zoom: _t('Przeciągnij w górę albo w dół, żeby przybliżyć.') }[this.mode]; }
-  down(e, x, y) { this.last = { x, y }; this.pivot = this.v.pivotAt(x, y); this.z0 = { x, y }; }
+  down(e, x, y) { this.last = { x, y }; this.pivot = this.mode === 'orbit' && this.app.orbitPivot ? this.app.orbitPivot(x, y) : this.v.pivotAt(x, y); this.z0 = { x, y }; }
   move(e, x, y) {
     if (!this.last || !(e.buttons & 1)) return;
     const dx = x - this.last.x, dy = y - this.last.y; this.last = { x, y };
@@ -553,7 +553,7 @@ export class NavTool extends Tool {
     else if (this.mode === 'pan') this.v.pan(dx, dy, this.pivot);
     else this.v.zoomAt(this.z0.x, this.z0.y, Math.pow(1.01, -dy));
   }
-  up() { this.last = null; }
+  up() { this.last = null; if (this.mode === 'orbit') this.app.orbitEnd?.(); }
 }
 
 // powiększanie ramką: zaznaczony prostokąt wypełnia okno

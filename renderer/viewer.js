@@ -1137,6 +1137,16 @@ export class Viewer {
     const d = b ? this.cam.position.distanceTo(new THREE.Vector3(...b.center)) : 40;
     return ray.origin.clone().addScaledVector(ray.direction, d);
   }
+  // Punkt obrotu (narzędzie Orbita, środkowy przycisk, gładzik): środek pudełka b — zaznaczenia albo całego widocznego modelu.
+  // Gdy kamera jest w tym pudełku albo jego środek leży za kamerą (wnętrze budynku, praca tuż przy ścianie) — punkt pod kursorem.
+  orbitPivot(x, y, b) {
+    b = b || this._bounds || (this.model && bounds(this.model));
+    if (!b) return this.pivotAt(x, y);
+    const cam = this.vc().position, c = new THREE.Vector3(...b.center), fwd = this.cam.getWorldDirection(new THREE.Vector3());
+    const pad = 0.02 * Math.max(1, b.radius), inside = [0, 1, 2].every(k => cam.getComponent(k) > b.lo[k] - pad && cam.getComponent(k) < b.hi[k] + pad);
+    if (!this.ortho && (inside || c.clone().sub(cam).dot(fwd) <= this.cam.near)) return this.pivotAt(x, y);
+    return c;
+  }
   orbit(dx, dy, pivot) {
     const cam = this.cam, Z = new THREE.Vector3(0, 0, 1);
     if (this.twoPoint) {

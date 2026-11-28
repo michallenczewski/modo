@@ -411,7 +411,7 @@ function setTool(id) {
   moveInd(); renderMini();
   $('#view').className = ['place', 'section', 'dim', 'text', 'protractor', 'line', 'rect', 'rrect', 'polygon', 'carc', 'pie', 'circle', 'arc', 'push', 'move', 'rotate', 'scale', 'offset', 'tape', 'eraser', 'paint', 'zoomWin', 'arc3', 'freehand', 'camPos'].includes(id) ? 'c-draw' : ['orbit', 'pan', 'look', 'walk'].includes(id) ? 'c-grab' : '';
   $('#view').style.cursor = toolCursor(id);
-  viewer.overlayDraw = (c, v) => { syncSubEdges(); drawGroupBoxes(c, v); drawTrace(c, v); tool.draw(c, v); if (!!tool.copy !== !!curIcon.dataset.copy) toolCursor(toolId); };
+  viewer.overlayDraw = (c, v) => { syncSubEdges(); drawGroupBoxes(c, v); drawTrace(c, v); tool.draw(c, v); drawPivot(c, v); if (!!tool.copy !== !!curIcon.dataset.copy) toolCursor(toolId); };
   viewer.annotDraw = (c, proj, scale, o = {}) => drawAnnotations(c, proj, app.model, { scale, dark: o.dark ?? viewer.dark, paper: 'paper' in o ? o.paper : viewer.st().paper, selected: scale === 1 ? app.selection : null });
   app.refresh();
 }
@@ -517,6 +517,24 @@ vcbEl.addEventListener('keydown', e => {
 });
 
 /* ---------- mysz w widoku ---------- */
+// Obrót widoku: wokół zaznaczenia (obiekty, linie albo ściany i krawędzie wspólnej geometrii), bez zaznaczenia — wokół środka
+// całego widocznego modelu (viewer.orbitPivot). Podczas obracania w punkcie obrotu jest mała kropka.
+function selBox() {
+  const ids = [...app.selection].filter(i => typeof i === 'number' || String(i)[0] === 'l');
+  if (ids.length) { const b = bounds(app.model, null, ids); if (b) return b; }
+  const pts = app.sub.flatMap(q => q.pts || []); if (!pts.length) return null;
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of pts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+  return { lo, hi, center: V.lerp(lo, hi, 0.5), radius: Math.max(V.dist(lo, hi) / 2, 1) };
+}
+let pivotMark = null, pivotT = 0;
+app.orbitPivot = (x, y) => { const p = viewer.orbitPivot(x, y, selBox()); pivotMark = p.toArray(); clearTimeout(pivotT); return p; };
+app.orbitEnd = () => { clearTimeout(pivotT); pivotT = setTimeout(() => { pivotMark = null; viewer.redraw(); }, 350); };
+function drawPivot(c, v) {
+  if (!pivotMark) return; const P = v.toScreen(pivotMark); if (P.behind) return;
+  c.save(); c.fillStyle = v.dark ? '#e9e9e7' : '#1f1f1d'; c.strokeStyle = v.dark ? '#161616' : '#ffffff'; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(P.x, P.y, 3.5, 0, 7); c.fill(); c.stroke(); c.restore();
+}
 const view = $('#view');
 let nav = null;   // { mode, last, pivot }
 const xy = e => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -525,7 +543,8 @@ view.addEventListener('pointerdown', e => {
   const [x, y] = xy(e);
   if (e.button === 1 || e.button === 2) {
     e.preventDefault();
-    nav = { mode: e.button === 2 || e.shiftKey ? 'pan' : 'orbit', last: { x, y }, pivot: viewer.pivotAt(x, y), btn: e.button, moved: 0 };
+    const orb = !(e.button === 2 || e.shiftKey);
+    nav = { mode: orb ? 'orbit' : 'pan', last: { x, y }, pivot: viewer.pivotAt(x, y), opivot: orb ? app.orbitPivot(x, y) : null, btn: e.button, moved: 0 };
     view.setPointerCapture(e.pointerId); view.classList.add('c-grabbing'); view.style.cursor = 'grabbing';
     return;
   }
@@ -537,7 +556,7 @@ view.addEventListener('pointermove', e => {
   noteMove(); clearTimeout(tipTimer); tipTimer = setTimeout(() => viewer.redraw(), TIP_DELAY + 20);   // nazwa przyciągania po zatrzymaniu kursora
   if (nav) {
     const dx = x - nav.last.x, dy = y - nav.last.y; nav.last = { x, y }; nav.moved += Math.abs(dx) + Math.abs(dy);
-    if (nav.mode === 'orbit' && !e.shiftKey) viewer.orbit(dx, dy, nav.pivot); else viewer.pan(dx, dy, nav.pivot);
+    if (nav.mode === 'orbit' && !e.shiftKey) viewer.orbit(dx, dy, nav.opivot); else viewer.pan(dx, dy, nav.pivot);
     tool.move(e, x, y); viewer.redraw();
     return;
   }
@@ -546,7 +565,7 @@ view.addEventListener('pointermove', e => {
 view.addEventListener('pointerup', e => {
   const [x, y] = xy(e);
   if (nav) {
-    const click = nav.btn === 2 && nav.moved < 4; nav = null; view.classList.remove('c-grabbing'); view.style.cursor = toolCursor(toolId);
+    const click = nav.btn === 2 && nav.moved < 4; if (nav.opivot) app.orbitEnd(); nav = null; view.classList.remove('c-grabbing'); view.style.cursor = toolCursor(toolId);
     if (click) openContext(x, y, e.clientX, e.clientY);   // prawy klik bez przeciągania: menu podręczne
     return;
   }
@@ -558,6 +577,7 @@ view.addEventListener('click', e => { if (e.detail === 3 && e.button === 0 && to
 view.addEventListener('contextmenu', e => e.preventDefault());
 view.addEventListener('auxclick', e => e.preventDefault());
 view.addEventListener('pointerleave', () => { curIcon.hidden = true; app.hoverGroup = null; viewer.redraw(); });
+let padPivot = null;
 // kółko myszy: powiększanie do kursora; gładzik: dwa palce obracają (z ⇧ przesuwają), szczypanie powiększa
 view.addEventListener('wheel', e => {
   e.preventDefault();
@@ -569,7 +589,8 @@ view.addEventListener('wheel', e => {
   } else if (e.shiftKey) {
     viewer.pan(-e.deltaX, -e.deltaY, viewer.pivotAt(viewer.w / 2, viewer.h / 2));
   } else {
-    viewer.orbit(-e.deltaX * 0.6, -e.deltaY * 0.6, viewer.pivotAt(viewer.w / 2, viewer.h / 2));
+    const now = performance.now(); if (!padPivot || now - padPivot.t > 300) padPivot = { p: app.orbitPivot(viewer.w / 2, viewer.h / 2) }; padPivot.t = now;
+    viewer.orbit(-e.deltaX * 0.6, -e.deltaY * 0.6, padPivot.p); app.orbitEnd();
   }
   tool.move(e, x, y); viewer.redraw();
 }, { passive: false });
