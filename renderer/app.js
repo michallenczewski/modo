@@ -1091,7 +1091,7 @@ function renderLookPop() {
 $('#lookBtn').innerHTML = ic('eye');
 $('#lookBtn').addEventListener('click', () => openPop('#lookPop', $('#lookBtn')));
 $('#undoBtn').innerHTML = ic('undo'); $('#redoBtn').innerHTML = ic('redo');
-for (const [id, name] of [['undo', _t('Cofnij')], ['redo', _t('Ponów')]]) { const b = $('#' + id + 'Btn'); const c = keysFor(id, app.keys.over)[0]; b.title = name + (c ? ' (' + prettyCombo(c, isMac) + ')' : ''); b.addEventListener('click', () => run(id)); }
+for (const [id, name] of [['undo', _t('Cofnij')], ['redo', _t('Ponów')]]) { const b = $('#' + id + 'Btn'); b.title = name; /* skrót dopisuje podpowiedź (TIP_ACT) */ b.addEventListener('click', () => run(id)); }
 $('#setBtn').innerHTML = ic('gear');
 
 // Operacje na bryłach (dawniej w okienku Edycja): menu wysuwane w prawo od przycisku na lewym pasku
